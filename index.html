@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Jardín IoT</title>
+    <link rel="stylesheet" href="estilos_jardin.css">
+</head>
+<body>
+
+    <header>
+        <h1>Control de Jardín IoT</h1>
+        <p>Sistema inteligente de monitoreo y riego</p>
+    </header>
+
+    <main>
+        <section>
+            <h2>Lecturas de sensores</h2>
+
+            <div class="contenedor">
+                <article class="tarjeta">
+                    <h3>Humedad del suelo</h3>
+                    <p id="humedadSuelo">-- %</p>
+                </article>
+
+                <article class="tarjeta">
+                    <h3>Temperatura ambiental</h3>
+                    <p id="temperatura">-- °C</p>
+                </article>
+
+                <article class="tarjeta">
+                    <h3>Humedad ambiental</h3>
+                    <p id="humedadAmbiente">-- %</p>
+                </article>
+
+                <article class="tarjeta">
+                    <h3>Iluminación</h3>
+                    <p id="iluminacion">-- %</p>
+                </article>
+            </div>
+        </section>
+
+        <section>
+            <h2>Estado de los actuadores</h2>
+
+            <div class="contenedor">
+                <article class="tarjeta">
+                    <h3>Bomba de agua</h3>
+                    <p id="bomba">--</p>
+                </article>
+
+                <article class="tarjeta">
+                    <h3>Electroválvula</h3>
+                    <p id="valvula">--</p>
+                </article>
+
+                <article class="tarjeta">
+                    <h3>Buzzer</h3>
+                    <p id="buzzer">--</p>
+                </article>
+
+                <article class="tarjeta">
+                    <h3>Toldito retráctil</h3>
+                    <p id="sombra">--</p>
+                </article>
+
+                <article class="tarjeta">
+                    <h3>Depósito de agua</h3>
+                    <p id="hayAgua">--</p>
+                </article>
+
+                <article class="tarjeta">
+                    <h3>Solicitud de riego</h3>
+                    <p id="riegoSolicitado">--</p>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Proyecto académico: Control de Jardín IoT</p>
+    </footer>
+
+    <script src="control_jardin.js"></script>
+</body>
+</html>
