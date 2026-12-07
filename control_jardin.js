@@ -1,6 +1,14 @@
 
+function actualizarIndicador(id, texto, tipo) {
+    const elemento = document.getElementById(id);
+
+    elemento.textContent = texto;
+    elemento.className = "indicador " + tipo;
+}
+
 function actualizarPanel(datos) {
 
+    // Lecturas de sensores
     document.getElementById("humedadSuelo").textContent =
         datos.humedadSuelo + " %";
 
@@ -13,25 +21,68 @@ function actualizarPanel(datos) {
     document.getElementById("iluminacion").textContent =
         datos.iluminacion + " %";
 
-    document.getElementById("bomba").textContent =
-        datos.bomba ? "ENCENDIDA" : "APAGADA";
+    // Estados de los componentes
+    actualizarIndicador(
+        "bomba",
+        datos.bomba ? "ENCENDIDA" : "APAGADA",
+        datos.bomba ? "activo" : "inactivo"
+    );
 
-    document.getElementById("valvula").textContent =
-        datos.valvula ? "ABIERTA" : "CERRADA";
+    actualizarIndicador(
+        "valvula",
+        datos.valvula ? "ABIERTA" : "CERRADA",
+        datos.valvula ? "activo" : "inactivo"
+    );
 
-    document.getElementById("buzzer").textContent =
-        datos.buzzer ? "ACTIVADO" : "APAGADO";
+    actualizarIndicador(
+        "buzzer",
+        datos.buzzer ? "ACTIVADO" : "APAGADO",
+        datos.buzzer ? "alerta" : "inactivo"
+    );
 
-    document.getElementById("sombra").textContent =
-        datos.sombra ? "DESPLEGADO" : "RETRAÍDO";
+    actualizarIndicador(
+        "sombra",
+        datos.sombra ? "DESPLEGADO" : "RETRAÍDO",
+        datos.sombra ? "activo" : "inactivo"
+    );
 
-    document.getElementById("hayAgua").textContent =
-        datos.hayAgua ? "DISPONIBLE" : "SIN AGUA";
+    actualizarIndicador(
+        "hayAgua",
+        datos.hayAgua ? "DISPONIBLE" : "SIN AGUA",
+        datos.hayAgua ? "activo" : "alerta"
+    );
 
-    document.getElementById("riegoSolicitado").textContent =
-        datos.riegoSolicitado ? "SÍ" : "NO";
+    actualizarIndicador(
+        "riegoSolicitado",
+        datos.riegoSolicitado ? "SÍ" : "NO",
+        datos.riegoSolicitado ? "activo" : "inactivo"
+    );
+
+    // Resumen del sistema
+    document.getElementById("resumenAgua").textContent =
+        datos.hayAgua ? "Disponible" : "Sin agua";
+
+    const estadoSistema = document.getElementById("estadoSistema");
+
+    if (datos.hayAgua) {
+        estadoSistema.textContent = "● Sistema operativo";
+        estadoSistema.className = "indicador general";
+    } else {
+        estadoSistema.textContent = "● Revisar depósito";
+        estadoSistema.className = "indicador alerta";
+    }
+
+    // Fecha y hora de actualización
+    const ahora = new Date();
+
+    document.getElementById("ultimaActualizacion").textContent =
+        "Última actualización: " +
+        ahora.toLocaleTimeString("es-PE", {
+            hour12: false
+        });
 }
 
+// Datos temporales de demostración
 const datosDemostracion = {
     humedadSuelo: 42,
     temperatura: 26,
@@ -45,4 +96,5 @@ const datosDemostracion = {
     riegoSolicitado: false
 };
 
+// Mostrar información de demostración
 actualizarPanel(datosDemostracion);
