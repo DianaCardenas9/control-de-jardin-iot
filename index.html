@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -9,79 +8,147 @@
 </head>
 <body>
 
-    <header>
-        <h1>Control de Jardín IoT</h1>
-        <p>Sistema inteligente de monitoreo y riego</p>
+    <header class="encabezado">
+        <div>
+            <h1>🌱 Control de Jardín IoT</h1>
+            <p>Sistema inteligente de monitoreo y riego</p>
+        </div>
+
+        <div class="informacion">
+            <span id="estadoSistema" class="indicador general">
+                ● Sistema operativo
+            </span>
+            <span id="ultimaActualizacion">
+                Última actualización: --:--:--
+            </span>
+        </div>
     </header>
 
-    <main>
-        <section>
+    <main class="panel">
+
+        <section class="seccion sensores">
             <h2>Lecturas de sensores</h2>
 
-            <div class="contenedor">
+            <div class="rejilla-sensores">
+
                 <article class="tarjeta">
+                    <span class="icono">💧</span>
                     <h3>Humedad del suelo</h3>
-                    <p id="humedadSuelo">-- %</p>
+                    <p id="humedadSuelo" class="valor">-- %</p>
+                    <span class="descripcion">Sensor capacitivo</span>
                 </article>
 
                 <article class="tarjeta">
+                    <span class="icono">🌡️</span>
                     <h3>Temperatura ambiental</h3>
-                    <p id="temperatura">-- °C</p>
+                    <p id="temperatura" class="valor">-- °C</p>
+                    <span class="descripcion">Sensor DHT22</span>
                 </article>
 
                 <article class="tarjeta">
+                    <span class="icono">☁️</span>
                     <h3>Humedad ambiental</h3>
-                    <p id="humedadAmbiente">-- %</p>
+                    <p id="humedadAmbiente" class="valor">-- %</p>
+                    <span class="descripcion">Sensor DHT22</span>
                 </article>
 
                 <article class="tarjeta">
+                    <span class="icono">☀️</span>
                     <h3>Iluminación</h3>
-                    <p id="iluminacion">-- %</p>
+                    <p id="iluminacion" class="valor">-- %</p>
+                    <span class="descripcion">Sensor LDR</span>
                 </article>
+
             </div>
         </section>
 
-        <section>
-            <h2>Estado de los actuadores</h2>
+        <section class="seccion actuadores">
+            <h2>Estado de los actuadores y componentes</h2>
 
-            <div class="contenedor">
-                <article class="tarjeta">
-                    <h3>Bomba de agua</h3>
-                    <p id="bomba">--</p>
+            <div class="lista-estados">
+
+                <article class="estado">
+                    <span class="icono">💧</span>
+                    <div>
+                        <h3>Bomba de agua</h3>
+                        <p id="bomba" class="indicador">--</p>
+                    </div>
                 </article>
 
-                <article class="tarjeta">
-                    <h3>Electroválvula</h3>
-                    <p id="valvula">--</p>
+                <article class="estado">
+                    <span class="icono">🚰</span>
+                    <div>
+                        <h3>Electroválvula</h3>
+                        <p id="valvula" class="indicador">--</p>
+                    </div>
                 </article>
 
-                <article class="tarjeta">
-                    <h3>Buzzer</h3>
-                    <p id="buzzer">--</p>
+                <article class="estado">
+                    <span class="icono">🔔</span>
+                    <div>
+                        <h3>Buzzer</h3>
+                        <p id="buzzer" class="indicador">--</p>
+                    </div>
                 </article>
 
-                <article class="tarjeta">
-                    <h3>Toldito retráctil</h3>
-                    <p id="sombra">--</p>
+                <article class="estado">
+                    <span class="icono">⛱️</span>
+                    <div>
+                        <h3>Toldito retráctil</h3>
+                        <p id="sombra" class="indicador">--</p>
+                    </div>
                 </article>
 
-                <article class="tarjeta">
-                    <h3>Depósito de agua</h3>
-                    <p id="hayAgua">--</p>
+                <article class="estado">
+                    <span class="icono">🛢️</span>
+                    <div>
+                        <h3>Depósito de agua</h3>
+                        <p id="hayAgua" class="indicador">--</p>
+                    </div>
                 </article>
 
-                <article class="tarjeta">
-                    <h3>Solicitud de riego</h3>
-                    <p id="riegoSolicitado">--</p>
+                <article class="estado">
+                    <span class="icono">🌱</span>
+                    <div>
+                        <h3>Solicitud de riego</h3>
+                        <p id="riegoSolicitado" class="indicador">--</p>
+                    </div>
                 </article>
+
             </div>
         </section>
+
+        <section class="resumen">
+            <h2>Resumen general del sistema</h2>
+
+            <div class="resumen-contenido">
+                <div>
+                    <span class="icono">📡</span>
+                    <p>Sensores monitoreados</p>
+                    <strong>4</strong>
+                </div>
+
+                <div>
+                    <span class="icono">⚙️</span>
+                    <p>Actuadores supervisados</p>
+                    <strong>4</strong>
+                </div>
+
+                <div>
+                    <span class="icono">💧</span>
+                    <p>Disponibilidad de agua</p>
+                    <strong id="resumenAgua">--</strong>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <footer>
-        <p>Proyecto académico: Control de Jardín IoT</p>
+        Proyecto académico | Control de Jardín IoT
     </footer>
 
     <script src="control_jardin.js"></script>
+
 </body>
 </html>
