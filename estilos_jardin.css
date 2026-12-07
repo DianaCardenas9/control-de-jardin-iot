@@ -7,25 +7,35 @@
 
 body {
     font-family: Arial, sans-serif;
-    background: #f1f5f2;
+    background: #f4f7f4;
     color: #26352a;
 }
+
+/* ENCABEZADO */
 
 header {
     background: #236b45;
     color: white;
+    padding: 30px 20px;
     text-align: center;
-    padding: 35px 15px;
 }
 
 header h1 {
-    margin-bottom: 10px;
+    font-size: 30px;
+    margin-bottom: 8px;
 }
 
+header p {
+    font-size: 15px;
+    color: #e2f0e6;
+}
+
+/* CONTENIDO PRINCIPAL */
+
 main {
-    max-width: 1100px;
-    margin: 30px auto;
-    padding: 0 20px;
+    max-width: 1150px;
+    margin: 35px auto;
+    padding: 0 22px;
 }
 
 section {
@@ -33,39 +43,89 @@ section {
 }
 
 section h2 {
-    margin-bottom: 18px;
     color: #236b45;
+    font-size: 22px;
+    margin-bottom: 20px;
 }
+
+/* DISTRIBUCIÓN DE TARJETAS */
 
 .contenedor {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 18px;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 20px;
 }
+
+/* TARJETAS */
 
 .tarjeta {
     background: white;
-    padding: 25px;
-    border-radius: 12px;
+    padding: 25px 18px;
+    border-radius: 14px;
     text-align: center;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    border: 1px solid #e4ebe5;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s;
+}
+
+.tarjeta:hover {
+    transform: translateY(-4px);
 }
 
 .tarjeta h3 {
     font-size: 16px;
-    margin-bottom: 15px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: #35483a;
 }
 
 .tarjeta p {
-    font-size: 25px;
+    font-size: 27px;
     font-weight: bold;
     color: #236b45;
 }
+
+/* PIE DE PÁGINA */
 
 footer {
     background: #1d3527;
     color: white;
     text-align: center;
-    padding: 20px;
-    margin-top: 40px;
+    padding: 22px;
+    margin-top: 45px;
+    font-size: 14px;
+}
+
+/* ADAPTACIÓN A CELULARES */
+
+@media (max-width: 600px) {
+    header h1 {
+        font-size: 24px;
+    }
+
+    main {
+        margin: 25px auto;
+        padding: 0 15px;
+    }
+
+    section h2 {
+        font-size: 19px;
+    }
+
+    .contenedor {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .tarjeta {
+        padding: 20px 10px;
+    }
+
+    .tarjeta h3 {
+        font-size: 14px;
+    }
+
+    .tarjeta p {
+        font-size: 21px;
+    }
 }
