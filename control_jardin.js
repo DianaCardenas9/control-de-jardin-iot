@@ -1,4 +1,3 @@
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
 import {
@@ -8,22 +7,37 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
 const firebaseConfig = {
-    apiKey: "AIzaSyB_qhdXewfHtyD5CJfJtC48h0gTaBRYErU",
-    authDomain: "control-de-jardin-iot.firebaseapp.com",
-    databaseURL: "https://control-de-jardin-iot-default-rtdb.firebaseio.com",
-    projectId: "control-de-jardin-iot",
-    storageBucket: "control-de-jardin-iot.firebasestorage.app",
-    messagingSenderId: "913777988148",
-    appId: "1:913777988148:web:47e1db17c969d6dbd5b061"
+    apiKey: "TU_API_KEY",
+    authDomain: "TU_AUTH_DOMAIN",
+    databaseURL: "TU_DATABASE_URL",
+    projectId: "TU_PROJECT_ID",
+    storageBucket: "TU_STORAGE_BUCKET",
+    messagingSenderId: "TU_MESSAGING_SENDER_ID",
+    appId: "TU_APP_ID"
 };
 
 const app = initializeApp(firebaseConfig);
 const database = getDatabase(app);
 
-const referenciaEstado = ref(database, "controlJardin/estadoActual");
+const rutaEstado = ref(database, "controlJardin/estadoActual");
+
+let ultimaRecepcion = 0;
+let datosRecibidos = false;
+
+function obtenerElemento(id) {
+    return document.getElementById(id);
+}
+
+function actualizarTexto(id, texto) {
+    const elemento = obtenerElemento(id);
+
+    if (elemento) {
+        elemento.textContent = texto;
+    }
+}
 
 function actualizarIndicador(id, texto, tipo) {
-    const elemento = document.getElementById(id);
+    const elemento = obtenerElemento(id);
 
     if (!elemento) return;
 
@@ -31,182 +45,322 @@ function actualizarIndicador(id, texto, tipo) {
     elemento.className = "indicador " + tipo;
 }
 
-function actualizarTexto(id, texto) {
-    const elemento = document.getElementById(id);
+function actualizarBarra(id, valor) {
+    const elemento = obtenerElemento(id);
 
     if (!elemento) return;
 
-    elemento.textContent = texto;
+    const numero = Number(valor);
+
+    if (!Number.isFinite(numero)) {
+        elemento.style.width = "0%";
+        return;
+    }
+
+    elemento.style.width = Math.max(0, Math.min(100, numero)) + "%";
 }
 
-function actualizarConexion(conectado, mensaje) {
-    const punto = document.getElementById("puntoConexion");
-
-    actualizarTexto("estadoConexion", mensaje);
-
-    punto.className = conectado
-        ? "punto conectado"
-        : "punto desconectado";
+function obtenerBooleano(valor) {
+    return valor === true ||
+        valor === 1 ||
+        valor === "1" ||
+        valor === "true";
 }
 
-function estadoRiegoTexto(estado) {
-    switch (Number(estado)) {
-        case 0:
-            return {
-                titulo: "Riego inactivo",
-                detalle: "El sistema no está ejecutando un ciclo de riego."
-            };
+function obtenerNumero(valor) {
+    const numero = Number(valor);
 
-        case 1:
-            return {
-                titulo: "Riego en funcionamiento",
-                detalle: "La bomba está ejecutando el proceso de riego."
-            };
+    return Number.isFinite(numero) ? numero : null;
+}
 
-        case 2:
-            return {
-                titulo: "Pausa de absorción",
-                detalle: "El sistema espera para permitir la absorción de agua."
-            };
+function mostrarValor(valor, decimales = 1) {
+    const numero = obtenerNumero(valor);
 
-        case 3:
-            return {
-                titulo: "Verificación de agua / llenado",
-                detalle: "El sistema está verificando la disponibilidad de agua o ejecutando el llenado."
-            };
+    if (numero === null) return "--";
 
-        default:
-            return {
-                titulo: "Estado desconocido",
-                detalle: "No se reconoce el estado recibido."
-            };
+    return numero.toFixed(decimales);
+}
+
+function actualizarConexion(conectado) {
+    const punto = obtenerElemento("puntoConexion");
+
+    if (punto) {
+        punto.className = conectado
+            ? "punto-conexion conectado"
+            : "punto-conexion desconectado";
+    }
+
+    actualizarTexto(
+        "estadoConexion",
+        conectado ? "Sistema conectado" : "Sistema desconectado"
+    );
+}
+
+function actualizarEstadoSuelo(valor) {
+    if (valor === null) {
+        actualizarTexto("estadoSuelo", "Sin lectura");
+        return;
+    }
+
+    let estado;
+
+    if (valor <= 10) {
+        estado = "Humedad crítica";
+    } else if (valor <= 30) {
+        estado = "Suelo seco";
+    } else if (valor < 50) {
+        estado = "Humedad en recuperación";
+    } else {
+        estado = "Humedad adecuada";
+    }
+
+    actualizarTexto("estadoSuelo", estado);
+}
+
+function actualizarEstadoIluminacion(valor) {
+    if (valor === null) {
+        actualizarTexto("estadoIluminacion", "Sin lectura");
+        return;
+    }
+
+    let estado;
+
+    if (valor >= 75) {
+        estado = "Iluminación alta";
+    } else if (valor <= 50) {
+        estado = "Iluminación baja";
+    } else {
+        estado = "Iluminación intermedia";
+    }
+
+    actualizarTexto("estadoIluminacion", estado);
+}
+
+function actualizarEstadoRiego(valor) {
+    const estados = {
+        0: {
+            titulo: "Inactivo",
+            descripcion: "El sistema no está realizando riego."
+        },
+        1: {
+            titulo: "Regando",
+            descripcion: "La bomba se encuentra en funcionamiento."
+        },
+        2: {
+            titulo: "Pausa de absorción",
+            descripcion: "El sistema espera la absorción del agua en el suelo."
+        },
+        3: {
+            titulo: "Sin agua / llenando tanque",
+            descripcion: "El sistema está verificando o recuperando la disponibilidad de agua."
+        }
+    };
+
+    const estado = estados[valor];
+
+    if (!estado) {
+        actualizarTexto("estadoRiego", "Sin información");
+        actualizarTexto("descripcionRiego", "Estado no reconocido");
+        return;
+    }
+
+    actualizarTexto("estadoRiego", estado.titulo);
+    actualizarTexto("descripcionRiego", estado.descripcion);
+}
+
+function actualizarAlerta(valor, hayAgua) {
+    const contenedor = obtenerElemento("contenedorAlertas");
+
+    let titulo = "Sistema sin alertas";
+    let mensaje = "El sistema funciona sin alertas registradas.";
+    let icono = "✅";
+    let tipo = "normal";
+
+    if (valor === 2) {
+        titulo = "Humedad crítica del suelo";
+        mensaje = "Se ha detectado una condición de emergencia que requiere riego.";
+        icono = "🚨";
+        tipo = "critica";
+    } else if (valor === 1 || !hayAgua) {
+        titulo = "Tanque sin agua";
+        mensaje = "No hay disponibilidad de agua. El sistema debe recuperar el nivel del tanque.";
+        icono = "⚠️";
+        tipo = "advertencia";
+    }
+
+    if (contenedor) {
+        contenedor.className = "tarjeta alertas " + tipo;
+    }
+
+    actualizarTexto("tituloAlerta", titulo);
+    actualizarTexto("mensajeAlerta", mensaje);
+
+    const elementoIcono = contenedor?.querySelector(".alerta-icono");
+
+    if (elementoIcono) {
+        elementoIcono.textContent = icono;
     }
 }
 
-function actualizarAlerta(alerta) {
-    switch (Number(alerta)) {
-        case 0:
-            actualizarTexto("tituloAlerta", "Sistema sin alertas");
-            actualizarTexto("detalleAlerta", "No se reportan alertas.");
-            actualizarIndicador("nivelAlerta", "NORMAL", "activo");
-            break;
+function actualizarToldo(datos) {
+    const posicion = obtenerNumero(datos.posicionToldo);
 
-        case 1:
-            actualizarTexto("tituloAlerta", "Tanque sin agua");
-            actualizarTexto("detalleAlerta", "El sensor de nivel indica que no hay agua disponible.");
-            actualizarIndicador("nivelAlerta", "ADVERTENCIA", "advertencia");
-            break;
+    if (posicion !== null) {
+        actualizarTexto("posicionToldo", mostrarValor(posicion, 0));
+        actualizarBarra("barraToldo", (posicion / 180) * 100);
+    } else {
+        actualizarTexto("posicionToldo", "--");
+        actualizarBarra("barraToldo", 0);
+    }
 
-        case 2:
-            actualizarTexto("tituloAlerta", "Riego de emergencia");
-            actualizarTexto("detalleAlerta", "La humedad del suelo ha alcanzado el umbral de emergencia.");
-            actualizarIndicador("nivelAlerta", "EMERGENCIA", "error");
-            break;
+    const sombraActiva = obtenerBooleano(datos.sombra) ||
+        obtenerBooleano(datos.estadoToldo);
 
-        default:
-            actualizarTexto("tituloAlerta", "Alerta desconocida");
-            actualizarTexto("detalleAlerta", "Revisar los datos recibidos.");
-            actualizarIndicador("nivelAlerta", "REVISAR", "neutro");
+    if (sombraActiva) {
+        actualizarIndicador("estadoToldo", "Desplegado", "activo");
+        actualizarTexto("descripcionToldo", "El toldo está proporcionando sombra.");
+    } else {
+        actualizarIndicador("estadoToldo", "Retraído", "inactivo");
+        actualizarTexto("descripcionToldo", "El toldo está en posición de reposo.");
     }
 }
 
 function actualizarPanel(datos) {
+    if (!datos) return;
+
+    const suelo = obtenerNumero(datos.humedadSuelo);
+    const temperatura = obtenerNumero(datos.temperatura);
+    const humedadAmbiente = obtenerNumero(datos.humedadAmbiente);
+    const iluminacion = obtenerNumero(datos.iluminacion);
+
     actualizarTexto(
         "humedadSuelo",
-        datos.humedadSuelo !== undefined
-            ? datos.humedadSuelo + " %"
-            : "-- %"
+        suelo === null ? "--" : mostrarValor(suelo)
     );
 
     actualizarTexto(
         "temperatura",
-        datos.temperatura !== undefined
-            ? Number(datos.temperatura).toFixed(1) + " °C"
-            : "-- °C"
+        temperatura === null ? "--" : mostrarValor(temperatura)
     );
 
     actualizarTexto(
         "humedadAmbiente",
-        datos.humedadAmbiente !== undefined
-            ? Number(datos.humedadAmbiente).toFixed(1) + " %"
-            : "-- %"
+        humedadAmbiente === null ? "--" : mostrarValor(humedadAmbiente)
     );
 
     actualizarTexto(
         "iluminacion",
-        datos.iluminacion !== undefined
-            ? datos.iluminacion + " %"
-            : "-- %"
+        iluminacion === null ? "--" : mostrarValor(iluminacion)
     );
 
-    actualizarIndicador(
-        "estadoTanque",
-        datos.hayAgua ? "AGUA DISPONIBLE" : "SIN AGUA",
-        datos.hayAgua ? "activo" : "error"
+    actualizarTexto(
+        "resumenSuelo",
+        suelo === null ? "-- %" : mostrarValor(suelo) + " %"
     );
+
+    actualizarTexto(
+        "resumenTemperatura",
+        temperatura === null ? "-- °C" : mostrarValor(temperatura) + " °C"
+    );
+
+    actualizarTexto(
+        "resumenIluminacion",
+        iluminacion === null ? "-- %" : mostrarValor(iluminacion) + " %"
+    );
+
+    actualizarBarra("barraSuelo", suelo);
+    actualizarBarra("barraAmbiente", humedadAmbiente);
+    actualizarBarra("barraIluminacion", iluminacion);
+
+    actualizarEstadoSuelo(suelo);
+    actualizarEstadoIluminacion(iluminacion);
+
+    const hayAgua = obtenerBooleano(datos.hayAgua);
+    const bomba = obtenerBooleano(datos.bomba);
+    const valvula = obtenerBooleano(datos.valvula);
+    const buzzer = obtenerBooleano(datos.buzzer);
+    const solicitud = obtenerBooleano(datos.riegoSolicitado);
+
+    if (hayAgua) {
+        actualizarIndicador("estadoTanque", "Agua disponible", "activo");
+        actualizarTexto("resumenAgua", "Disponible");
+    } else {
+        actualizarIndicador("estadoTanque", "Sin agua", "alerta");
+        actualizarTexto("resumenAgua", "Sin agua");
+    }
 
     actualizarIndicador(
         "estadoBomba",
-        datos.bomba ? "ENCENDIDA" : "APAGADA",
-        datos.bomba ? "activo" : "inactivo"
+        bomba ? "Encendida" : "Apagada",
+        bomba ? "activo" : "inactivo"
     );
 
     actualizarIndicador(
         "estadoValvula",
-        datos.valvula ? "ABIERTA" : "CERRADA",
-        datos.valvula ? "activo" : "inactivo"
+        valvula ? "Abierta" : "Cerrada",
+        valvula ? "activo" : "inactivo"
     );
 
     actualizarIndicador(
         "estadoBuzzer",
-        datos.buzzer ? "ACTIVADO" : "APAGADO",
-        datos.buzzer ? "advertencia" : "inactivo"
+        buzzer ? "Activado" : "Apagado",
+        buzzer ? "alerta" : "inactivo"
     );
 
-    const riego = estadoRiegoTexto(datos.estadoRiego);
-
-    actualizarTexto("estadoRiego", riego.titulo);
-    actualizarTexto("detalleRiego", riego.detalle);
-
-    actualizarAlerta(datos.alerta);
-
-    actualizarIndicador(
-        "estadoToldo",
-        datos.estadoToldo ? "SOMBRA ACTIVADA" : "SOMBRA RETIRADA",
-        datos.estadoToldo ? "activo" : "inactivo"
-    );
+    actualizarEstadoRiego(datos.estadoRiego);
 
     actualizarTexto(
-        "posicionToldo",
-        datos.posicionToldo !== undefined
-            ? datos.posicionToldo + " °"
-            : "-- °"
+        "solicitudRiego",
+        solicitud ? "Solicitado" : "No solicitado"
     );
 
-    const hora = new Date().toLocaleTimeString("es-PE", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
-    });
+    actualizarAlerta(
+        Number(datos.alerta ?? 0),
+        hayAgua
+    );
 
-    actualizarTexto("ultimaActualizacion", hora);
+    actualizarToldo(datos);
+
+    actualizarTexto(
+        "ultimaActualizacion",
+        new Date().toLocaleString("es-PE", {
+            dateStyle: "short",
+            timeStyle: "medium"
+        })
+    );
+
+    ultimaRecepcion = Date.now();
+    datosRecibidos = true;
+    actualizarConexion(true);
 }
 
 onValue(
-    referenciaEstado,
+    rutaEstado,
     (snapshot) => {
-        const datos = snapshot.val();
-
-        if (!datos) {
-            actualizarConexion(false, "Esperando datos del ESP32");
+        if (!snapshot.exists()) {
+            actualizarConexion(false);
+            actualizarTexto("ultimaActualizacion", "Sin datos disponibles");
             return;
         }
 
-        actualizarConexion(true, "Conectado a Firebase");
+        const datos = snapshot.val();
         actualizarPanel(datos);
     },
     (error) => {
         console.error("Error de Firebase:", error);
-        actualizarConexion(false, "Error de conexión o permisos");
+        actualizarConexion(false);
     }
 );
+
+setInterval(() => {
+    if (!datosRecibidos) {
+        actualizarConexion(false);
+        return;
+    }
+
+    const tiempoSinDatos = Date.now() - ultimaRecepcion;
+
+    if (tiempoSinDatos > 10000) {
+        actualizarConexion(false);
+    }
+}, 2000);
