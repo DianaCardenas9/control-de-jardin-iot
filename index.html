@@ -1,546 +1,193 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Proyecto Control de Jardín IoT: monitoreo ambiental, riego automático y toldito retráctil.">
     <title>Control de Jardín IoT</title>
-    <link rel="stylesheet" href="estilos_jardin.css">
+    <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
 
     <header class="encabezado">
-        <div>
-            <h1>🌱 Control de Jardín IoT</h1>
-            <p>Sistema inteligente de monitoreo y riego</p>
+        <div class="marca">
+            <div class="logo">🌱</div>
+            <div>
+                <h1>Control de Jardín IoT</h1>
+                <p>Monitoreo automático del jardín</p>
+            </div>
         </div>
 
-        <div class="informacion">
-            <span id="estadoSistema" class="indicador general">
-                ● DEMOSTRACIÓN
-            </span>
-            <span id="ultimaActualizacion">
-                Última actualización: --:--:--
-            </span>
+        <div class="conexion">
+            <span id="puntoConexion" class="punto desconectado"></span>
+            <span id="estadoConexion">Conectando...</span>
         </div>
     </header>
 
-    <!-- MENÚ DE NAVEGACIÓN -->
-    <nav class="menu" aria-label="Navegación principal">
-        <button class="opcion-menu activa" data-seccion="monitoreo">
-            Monitoreo
-        </button>
-        <button class="opcion-menu" data-seccion="recomendaciones">
-            Recomendaciones
-        </button>
-        <button class="opcion-menu" data-seccion="galeria">
-            Galería
-        </button>
-        <button class="opcion-menu" data-seccion="videos">
-            Videos
-        </button>
-        <button class="opcion-menu" data-seccion="sistema">
-            Sistema
-        </button>
-        <button class="opcion-menu" data-seccion="estadisticas">
-            Estadísticas
-        </button>
-        <button class="opcion-menu" data-seccion="mantenimiento">
-            Mantenimiento
-        </button>
-    </nav>
+    <main class="contenedor">
 
-    <main class="contenido">
-
-        <!-- 1. MONITOREO -->
-        <section id="monitoreo" class="seccion-pagina activa">
-
-            <div class="titulo-seccion">
+        <section class="resumen">
+            <div>
+                <span class="etiqueta">SISTEMA</span>
                 <h2>Panel de monitoreo</h2>
-                <p>Lecturas de los sensores y estados de los componentes del sistema.</p>
+                <p>Lecturas y estados actualizados desde el ESP32.</p>
             </div>
 
-            <section class="seccion">
-                <h3 class="subtitulo">Lecturas de sensores</h3>
-
-                <div class="rejilla-sensores">
-
-                    <article class="tarjeta">
-                        <span class="icono">💧</span>
-                        <h3>Humedad del suelo</h3>
-                        <p id="humedadSuelo" class="valor">-- %</p>
-                        <span class="descripcion">Sensor de humedad del suelo</span>
-                    </article>
-
-                    <article class="tarjeta">
-                        <span class="icono">🌡️</span>
-                        <h3>Temperatura ambiental</h3>
-                        <p id="temperatura" class="valor">-- °C</p>
-                        <span class="descripcion">Sensor DHT22</span>
-                    </article>
-
-                    <article class="tarjeta">
-                        <span class="icono">☁️</span>
-                        <h3>Humedad ambiental</h3>
-                        <p id="humedadAmbiente" class="valor">-- %</p>
-                        <span class="descripcion">Sensor DHT22</span>
-                    </article>
-
-                    <article class="tarjeta">
-                        <span class="icono">☀️</span>
-                        <h3>Iluminación</h3>
-                        <p id="iluminacion" class="valor">-- %</p>
-                        <span class="descripcion">Sensor LDR</span>
-                    </article>
-
-                </div>
-            </section>
-
-            <section class="seccion">
-                <h3 class="subtitulo">Estado de los actuadores y componentes</h3>
-
-                <div class="lista-estados">
-
-                    <article class="estado">
-                        <span class="icono">💧</span>
-                        <div>
-                            <h3>Bomba de agua</h3>
-                            <p id="bomba" class="indicador">--</p>
-                        </div>
-                    </article>
-
-                    <article class="estado">
-                        <span class="icono">🚰</span>
-                        <div>
-                            <h3>Electroválvula</h3>
-                            <p id="valvula" class="indicador">--</p>
-                        </div>
-                    </article>
-
-                    <article class="estado">
-                        <span class="icono">🔔</span>
-                        <div>
-                            <h3>Buzzer</h3>
-                            <p id="buzzer" class="indicador">--</p>
-                        </div>
-                    </article>
-
-                    <article class="estado">
-                        <span class="icono">⛱️</span>
-                        <div>
-                            <h3>Toldito retráctil</h3>
-                            <p id="sombra" class="indicador">--</p>
-                        </div>
-                    </article>
-
-                    <article class="estado">
-                        <span class="icono">🛢️</span>
-                        <div>
-                            <h3>Depósito de agua</h3>
-                            <p id="hayAgua" class="indicador">--</p>
-                        </div>
-                    </article>
-
-                    <article class="estado">
-                        <span class="icono">🌱</span>
-                        <div>
-                            <h3>Solicitud de riego</h3>
-                            <p id="riegoSolicitado" class="indicador">--</p>
-                        </div>
-                    </article>
-
-                </div>
-            </section>
-
-            <section class="resumen">
-                <h3 class="subtitulo">Resumen general del sistema</h3>
-
-                <div class="resumen-contenido">
-                    <div>
-                        <span class="icono">📡</span>
-                        <p>Sensores monitoreados</p>
-                        <strong>4</strong>
-                    </div>
-
-                    <div>
-                        <span class="icono">⚙️</span>
-                        <p>Actuadores supervisados</p>
-                        <strong>4</strong>
-                    </div>
-
-                    <div>
-                        <span class="icono">💧</span>
-                        <p>Disponibilidad de agua</p>
-                        <strong id="resumenAgua">--</strong>
-                    </div>
-                </div>
-            </section>
-
-            <p class="nota-demostracion" id="avisoDatos">
-                Los valores mostrados son datos temporales de demostración. Todavía no representan lecturas reales del ESP32.
-            </p>
-
+            <div class="modo">
+                <span class="etiqueta">MODO DE FUNCIONAMIENTO</span>
+                <strong> AUTOMÁTICO </strong>
+            </div>
         </section>
 
-        <!-- 2. RECOMENDACIONES -->
-        <section id="recomendaciones" class="seccion-pagina">
-
+        <section class="seccion">
             <div class="titulo-seccion">
-                <h2>Recomendaciones para el cuidado del jardín</h2>
-                <p>Orientaciones generales y sugerencias basadas en las lecturas disponibles.</p>
-            </div>
-
-            <div class="tarjeta-introduccion">
-                <span class="icono-grande">🌿</span>
                 <div>
-                    <h3>Recomendaciones del sistema</h3>
-                    <p id="estadoRecomendaciones">
-                        Las recomendaciones se actualizarán según las lecturas de los sensores.
-                    </p>
+                    <span class="etiqueta">01 / SENSORES</span>
+                    <h2>Lecturas ambientales</h2>
                 </div>
             </div>
 
-            <div id="listaRecomendaciones" class="rejilla-contenido">
-                <article class="tarjeta-informativa">
-                    <span class="icono-grande">💧</span>
-                    <h3>Humedad del suelo</h3>
-                    <p>El sistema analiza la humedad del suelo para determinar cuándo se requiere solicitar riego.</p>
+            <div class="rejilla sensores">
+
+                <article class="tarjeta sensor">
+                    <span class="icono">💧</span>
+                    <p>Humedad del suelo</p>
+                    <strong id="humedadSuelo">-- %</strong>
+                    <span class="descripcion">Sensor de humedad</span>
                 </article>
 
-                <article class="tarjeta-informativa">
-                    <span class="icono-grande">☀️</span>
-                    <h3>Iluminación</h3>
-                    <p>El sensor LDR permite supervisar la iluminación y controlar el toldito retráctil.</p>
+                <article class="tarjeta sensor">
+                    <span class="icono">🌡️</span>
+                    <p>Temperatura</p>
+                    <strong id="temperatura">-- °C</strong>
+                    <span class="descripcion">Temperatura ambiental</span>
                 </article>
+
+                <article class="tarjeta sensor">
+                    <span class="icono">💦</span>
+                    <p>Humedad ambiental</p>
+                    <strong id="humedadAmbiente">-- %</strong>
+                    <span class="descripcion">Sensor DHT22</span>
+                </article>
+
+                <article class="tarjeta sensor">
+                    <span class="icono">☀️</span>
+                    <p>Iluminación</p>
+                    <strong id="iluminacion">-- %</strong>
+                    <span class="descripcion">Sensor LDR</span>
+                </article>
+
             </div>
-
-            <h3 class="subtitulo">Consejos generales de cuidado</h3>
-
-            <div class="rejilla-contenido">
-                <article class="tarjeta-informativa">
-                    <span class="icono-grande">🌱</span>
-                    <h3>Revisar el suelo</h3>
-                    <p>Comprueba periódicamente la humedad del sustrato y las condiciones de las plantas.</p>
-                </article>
-
-                <article class="tarjeta-informativa">
-                    <span class="icono-grande">🪴</span>
-                    <h3>Estado de las plantas</h3>
-                    <p>Observa las hojas, tallos y crecimiento para detectar posibles problemas.</p>
-                </article>
-
-                <article class="tarjeta-informativa">
-                    <span class="icono-grande">🚿</span>
-                    <h3>Distribución del agua</h3>
-                    <p>Revisa que las mangueras y salidas de riego no estén obstruidas.</p>
-                </article>
-
-                <article class="tarjeta-informativa">
-                    <span class="icono-grande">🌤️</span>
-                    <h3>Exposición solar</h3>
-                    <p>Considera las necesidades de iluminación de las plantas y evita exposiciones inadecuadas.</p>
-                </article>
-            </div>
-
         </section>
 
-        <!-- 3. GALERÍA -->
-        <section id="galeria" class="seccion-pagina">
-
+        <section class="seccion">
             <div class="titulo-seccion">
-                <h2>Galería del proyecto</h2>
-                <p>Espacio para presentar fotografías del desarrollo y funcionamiento del sistema.</p>
+                <div>
+                    <span class="etiqueta">02 / RIEGO</span>
+                    <h2>Control de riego automático</h2>
+                </div>
             </div>
 
-            <div class="rejilla-galeria">
+            <div class="rejilla estados">
 
-                <article class="elemento-galeria">
-                    <div class="espacio-imagen">📷</div>
-                    <h3>Componentes electrónicos</h3>
-                    <p>Fotografías del ESP32, sensores, relés y módulos utilizados.</p>
+                <article class="tarjeta estado">
+                    <div class="estado-cabecera">
+                        <span>Disponibilidad de agua</span>
+                        <span class="icono">🚰</span>
+                    </div>
+                    <strong id="estadoTanque" class="indicador neutro">Sin datos</strong>
                 </article>
 
-                <article class="elemento-galeria">
-                    <div class="espacio-imagen">📷</div>
-                    <h3>Armado del circuito</h3>
-                    <p>Imágenes de las conexiones y distribución de los componentes.</p>
+                <article class="tarjeta estado">
+                    <div class="estado-cabecera">
+                        <span>Bomba de agua</span>
+                        <span class="icono">⚙️</span>
+                    </div>
+                    <strong id="estadoBomba" class="indicador neutro">Sin datos</strong>
                 </article>
 
-                <article class="elemento-galeria">
-                    <div class="espacio-imagen">📷</div>
-                    <h3>Sistema de riego</h3>
-                    <p>Fotografías de la bomba, electroválvula, depósito y distribución de agua.</p>
+                <article class="tarjeta estado">
+                    <div class="estado-cabecera">
+                        <span>Electroválvula</span>
+                        <span class="icono">🔧</span>
+                    </div>
+                    <strong id="estadoValvula" class="indicador neutro">Sin datos</strong>
                 </article>
 
-                <article class="elemento-galeria">
-                    <div class="espacio-imagen">📷</div>
-                    <h3>Toldito retráctil</h3>
-                    <p>Imágenes del mecanismo de movimiento y su servomotor.</p>
-                </article>
-
-                <article class="elemento-galeria">
-                    <div class="espacio-imagen">📷</div>
-                    <h3>Visualización del sistema</h3>
-                    <p>Capturas de la página web y del panel de Blynk IoT.</p>
-                </article>
-
-                <article class="elemento-galeria">
-                    <div class="espacio-imagen">📷</div>
-                    <h3>Proyecto completo</h3>
-                    <p>Fotografía general del sistema una vez terminado el montaje.</p>
-                </article>
-
-            </div>
-
-            <p class="nota-demostracion">
-                Los espacios de esta galería son marcadores provisionales. Las fotografías reales se incorporarán posteriormente.
-            </p>
-
-        </section>
-
-        <!-- 4. VIDEOS -->
-        <section id="videos" class="seccion-pagina">
-
-            <div class="titulo-seccion">
-                <h2>Videos educativos</h2>
-                <p>Material audiovisual relacionado con los conceptos y componentes del proyecto.</p>
-            </div>
-
-            <div class="rejilla-contenido">
-
-                <article class="tarjeta-informativa">
-                    <span class="icono-grande">🎥</span>
-                    <h3>Sistemas de riego automático</h3>
-                    <p>Contenido sobre automatización, distribución del agua y control de riego.</p>
-                    <span class="etiqueta-pendiente">Video por incorporar</span>
-                </article>
-
-                <article class="tarjeta-informativa">
-                    <span class="icono-grande">🎥</span>
-                    <h3>ESP32 e Internet de las cosas</h3>
-                    <p>Material sobre microcontroladores, conectividad Wi-Fi y monitoreo remoto.</p>
-                    <span class="etiqueta-pendiente">Video por incorporar</span>
-                </article>
-
-                <article class="tarjeta-informativa">
-                    <span class="icono-grande">🎥</span>
-                    <h3>Sensores ambientales</h3>
-                    <p>Explicaciones sobre sensores de humedad, temperatura e iluminación.</p>
-                    <span class="etiqueta-pendiente">Video por incorporar</span>
-                </article>
-
-                <article class="tarjeta-informativa">
-                    <span class="icono-grande">🎥</span>
-                    <h3>Actuadores y control electrónico</h3>
-                    <p>Material sobre relés, bombas, electroválvulas y servomotores.</p>
-                    <span class="etiqueta-pendiente">Video por incorporar</span>
+                <article class="tarjeta estado">
+                    <div class="estado-cabecera">
+                        <span>Buzzer</span>
+                        <span class="icono">🔔</span>
+                    </div>
+                    <strong id="estadoBuzzer" class="indicador neutro">Sin datos</strong>
                 </article>
 
             </div>
 
-        </section>
-
-        <!-- 5. INFORMACIÓN DEL SISTEMA -->
-        <section id="sistema" class="seccion-pagina">
-
-            <div class="titulo-seccion">
-                <h2>Información del sistema</h2>
-                <p>Descripción técnica y funcionamiento general del proyecto.</p>
-            </div>
-
-            <article class="tarjeta-informativa">
-                <h3>Descripción del proyecto</h3>
-                <p>
-                    Control de Jardín IoT es un proyecto de automatización que utiliza un ESP32
-                    para supervisar variables ambientales y controlar un sistema de riego
-                    automático y un toldito retráctil.
-                </p>
-                <p>
-                    El sistema contempla la adquisición de datos mediante sensores, el
-                    procesamiento de condiciones programadas y la activación de actuadores.
-                    También considera la visualización de información mediante interfaces digitales.
-                </p>
+            <article class="tarjeta estado-riego">
+                <div>
+                    <span class="etiqueta">ESTADO DEL PROCESO</span>
+                    <h3 id="estadoRiego">Esperando datos</h3>
+                    <p id="detalleRiego">El estado del riego aparecerá aquí.</p>
+                </div>
+                <div class="riego-icono">💧</div>
             </article>
 
-            <h3 class="subtitulo">Objetivo general</h3>
-
-            <article class="tarjeta-informativa">
-                Desarrollar un sistema automatizado de monitoreo y control para un jardín,
-                mediante sensores, actuadores y un microcontrolador ESP32, con el propósito
-                de supervisar las condiciones ambientales y gestionar el riego y la protección solar.
+            <article class="tarjeta alerta">
+                <div>
+                    <span class="etiqueta">NOTIFICACIONES</span>
+                    <h3 id="tituloAlerta">Sin información</h3>
+                    <p id="detalleAlerta">Esperando información del sistema.</p>
+                </div>
+                <span id="nivelAlerta" class="indicador neutro">--</span>
             </article>
 
-            <h3 class="subtitulo">Componentes principales</h3>
-
-            <div class="rejilla-contenido">
-
-                <article class="tarjeta-informativa">
-                    <h3>Unidad de control</h3>
-                    <p><strong>ESP32:</strong> procesa las lecturas de los sensores y ejecuta las instrucciones de control.</p>
-                </article>
-
-                <article class="tarjeta-informativa">
-                    <h3>Sensores</h3>
-                    <p>Sensor de humedad del suelo, DHT22, LDR y sensor de nivel de agua tipo flotador.</p>
-                </article>
-
-                <article class="tarjeta-informativa">
-                    <h3>Actuadores</h3>
-                    <p>Bomba de agua, electroválvula, buzzer y servomotor del toldito retráctil.</p>
-                </article>
-
-                <article class="tarjeta-informativa">
-                    <h3>Visualización</h3>
-                    <p>Pantalla LCD I2C, página web propia y plataforma Blynk IoT.</p>
-                </article>
-
-                <article class="tarjeta-informativa">
-                    <h3>Alimentación</h3>
-                    <p>Paquete de baterías de litio, sistema de protección BMS y módulos de regulación de tensión previstos.</p>
-                </article>
-
-                <article class="tarjeta-informativa">
-                    <h3>Conectividad</h3>
-                    <p>El ESP32 utiliza conexión Wi-Fi para las funciones de comunicación y visualización remota que se implementen.</p>
-                </article>
-
-            </div>
-
-            <h3 class="subtitulo">Funcionamiento del sistema</h3>
-
-            <div class="flujo-funcionamiento">
-                <article>
-                    <span>01</span>
-                    <h3>Adquisición de datos</h3>
-                    <p>Los sensores registran las condiciones del suelo, ambiente, iluminación y depósito.</p>
-                </article>
-
-                <article>
-                    <span>02</span>
-                    <h3>Procesamiento</h3>
-                    <p>El ESP32 interpreta las lecturas y evalúa las condiciones programadas.</p>
-                </article>
-
-                <article>
-                    <span>03</span>
-                    <h3>Control</h3>
-                    <p>Se gestionan los actuadores de acuerdo con las condiciones del sistema.</p>
-                </article>
-
-                <article>
-                    <span>04</span>
-                    <h3>Visualización</h3>
-                    <p>Se presentan las lecturas y los estados mediante las interfaces disponibles.</p>
-                </article>
-            </div>
-
-            <p class="nota-demostracion">
-                Esta sección describe el diseño previsto del proyecto. La implementación de cada función deberá confirmarse mediante el desarrollo y las pruebas correspondientes.
-            </p>
-
         </section>
 
-        <!-- 6. ESTADÍSTICAS -->
-        <section id="estadisticas" class="seccion-pagina">
-
+        <section class="seccion">
             <div class="titulo-seccion">
-                <h2>Estadísticas e historial</h2>
-                <p>Registro y análisis de las variables monitoreadas por el sistema.</p>
+                <div>
+                    <span class="etiqueta">03 / SOMBRA</span>
+                    <h2>Sistema de toldo automático</h2>
+                </div>
             </div>
 
-            <div class="rejilla-contenido">
+            <div class="rejilla sombra">
 
-                <article class="tarjeta-informativa">
-                    <span class="icono-grande">💧</span>
-                    <h3>Historial de humedad del suelo</h3>
-                    <p>Permitirá analizar las variaciones de humedad y los periodos en que se solicita riego.</p>
+                <article class="tarjeta estado">
+                    <div class="estado-cabecera">
+                        <span>Estado del toldo</span>
+                        <span class="icono">⛱️</span>
+                    </div>
+                    <strong id="estadoToldo" class="indicador neutro">Sin datos</strong>
                 </article>
 
-                <article class="tarjeta-informativa">
-                    <span class="icono-grande">🌡️</span>
-                    <h3>Historial de temperatura</h3>
-                    <p>Permitirá observar los cambios de temperatura ambiental.</p>
-                </article>
-
-                <article class="tarjeta-informativa">
-                    <span class="icono-grande">☀️</span>
-                    <h3>Historial de iluminación</h3>
-                    <p>Permitirá revisar los niveles de iluminación registrados por el LDR.</p>
-                </article>
-
-                <article class="tarjeta-informativa">
-                    <span class="icono-grande">⚙️</span>
-                    <h3>Actividad de actuadores</h3>
-                    <p>Permitirá consultar los periodos de funcionamiento de la bomba, electroválvula y toldito.</p>
+                <article class="tarjeta estado">
+                    <div class="estado-cabecera">
+                        <span>Posición del servo</span>
+                        <span class="icono">🔄</span>
+                    </div>
+                    <strong id="posicionToldo">-- °</strong>
                 </article>
 
             </div>
-
-            <div class="aviso-funcion">
-                <h3>Registro histórico pendiente de implementación</h3>
-                <p>
-                    Actualmente la página no almacena lecturas históricas. Para generar
-                    estadísticas reales será necesario incorporar un servicio de almacenamiento
-                    que reciba y conserve los datos enviados por el ESP32.
-                </p>
-            </div>
-
         </section>
 
-        <!-- 7. MANTENIMIENTO -->
-        <section id="mantenimiento" class="seccion-pagina">
-
-            <div class="titulo-seccion">
-                <h2>Ayuda y mantenimiento</h2>
-                <p>Recomendaciones para revisar y conservar los componentes del sistema.</p>
-            </div>
-
-            <div class="rejilla-contenido">
-
-                <article class="tarjeta-informativa">
-                    <span class="icono-grande">💧</span>
-                    <h3>Bomba de agua</h3>
-                    <p>Verificar que permanezca sumergida cuando corresponda, que no existan obstrucciones y que las conexiones estén en buen estado.</p>
-                </article>
-
-                <article class="tarjeta-informativa">
-                    <span class="icono-grande">🚰</span>
-                    <h3>Electroválvula y mangueras</h3>
-                    <p>Revisar las conexiones hidráulicas, posibles fugas y el paso adecuado del agua.</p>
-                </article>
-
-                <article class="tarjeta-informativa">
-                    <span class="icono-grande">📡</span>
-                    <h3>Sensores</h3>
-                    <p>Comprobar las conexiones, limpiar los sensores cuando corresponda y verificar sus lecturas.</p>
-                </article>
-
-                <article class="tarjeta-informativa">
-                    <span class="icono-grande">⚡</span>
-                    <h3>Alimentación eléctrica</h3>
-                    <p>Revisar el estado de las baterías, conexiones, protecciones y módulos reguladores. Realizar estas revisiones con el sistema desconectado.</p>
-                </article>
-
-                <article class="tarjeta-informativa">
-                    <span class="icono-grande">⛱️</span>
-                    <h3>Toldito retráctil</h3>
-                    <p>Verificar que el mecanismo se desplace sin obstáculos y que el servomotor esté correctamente fijado.</p>
-                </article>
-
-                <article class="tarjeta-informativa">
-                    <span class="icono-grande">🖥️</span>
-                    <h3>Visualización</h3>
-                    <p>Comprobar la conexión Wi-Fi y la recepción de datos cuando se encuentre implementada la comunicación con las plataformas.</p>
-                </article>
-
-            </div>
-
+        <section class="seccion">
+            <article class="tarjeta actualizacion">
+                <div>
+                    <span class="etiqueta">ÚLTIMA ACTUALIZACIÓN</span>
+                    <h3 id="ultimaActualizacion">Esperando datos...</h3>
+                </div>
+                <span class="icono">🕒</span>
+            </article>
         </section>
 
     </main>
 
     <footer>
-        <p>Proyecto académico | Control de Jardín IoT</p>
+        <p>Control de jardín con IoT · ESP32 </p>
+        <p>Visualización de datos en tiempo real</p>
     </footer>
 
     <script type="module" src="control_jardin.js"></script>
