@@ -1,193 +1,357 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Control de Jardín IoT</title>
-    <link rel="stylesheet" href="estilos.css">
+    <meta name="description" content="Sistema IoT de monitoreo y control automático de jardín.">
+    <title>Control de Jardín | Sistema IoT</title>
+    <link rel="stylesheet" href="estilos_jardin.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 
     <header class="encabezado">
-        <div class="marca">
-            <div class="logo">🌱</div>
-            <div>
-                <h1>Control de Jardín IoT</h1>
-                <p>Monitoreo automático del jardín</p>
+        <div class="contenedor encabezado-contenido">
+            <div class="marca">
+                <div class="marca-icono">🌱</div>
+                <div>
+                    <h1>Control de Jardín</h1>
+                    <p>Sistema inteligente de monitoreo IoT</p>
+                </div>
             </div>
-        </div>
 
-        <div class="conexion">
-            <span id="puntoConexion" class="punto desconectado"></span>
-            <span id="estadoConexion">Conectando...</span>
+            <div class="conexion">
+                <span id="puntoConexion" class="punto-conexion desconectado"></span>
+                <span id="estadoConexion">Esperando conexión</span>
+            </div>
         </div>
     </header>
 
-    <main class="contenedor">
+    <main class="contenedor principal">
 
-        <section class="resumen">
-            <div>
-                <span class="etiqueta">SISTEMA</span>
-                <h2>Panel de monitoreo</h2>
-                <p>Lecturas y estados actualizados desde el ESP32.</p>
+        <section class="presentacion">
+            <div class="presentacion-texto">
+                <span class="etiqueta">SISTEMA AUTOMATIZADO</span>
+                <h2>Monitoreo inteligente para el cuidado de tu jardín</h2>
+                <p>
+                    Supervisa las condiciones ambientales, la humedad del suelo,
+                    la disponibilidad de agua y los estados de funcionamiento
+                    del sistema de riego y del toldo.
+                </p>
+                <div class="presentacion-estado">
+                    <span class="estado-pulso"></span>
+                    <span>Funcionamiento automático</span>
+                </div>
             </div>
 
-            <div class="modo">
-                <span class="etiqueta">MODO DE FUNCIONAMIENTO</span>
-                <strong> AUTOMÁTICO </strong>
+            <div class="presentacion-imagen">
+                <img
+                    src="https://imgstorage1.blr1.digitaloceanspaces.com/projects/20260204_195320_639bfdc1.webp"
+                    alt="Sistema de riego inteligente con ESP32 y sensor de humedad">
+            </div>
+        </section>
+
+        <section class="resumen">
+            <div class="titulo-seccion">
+                <div>
+                    <span class="etiqueta">01 / RESUMEN</span>
+                    <h2>Estado general del sistema</h2>
+                </div>
+            </div>
+
+            <div class="rejilla resumen-grid">
+                <article class="tarjeta resumen-card">
+                    <div class="resumen-icono">💧</div>
+                    <div>
+                        <p>Humedad del suelo</p>
+                        <h3 id="resumenSuelo">-- %</h3>
+                    </div>
+                </article>
+
+                <article class="tarjeta resumen-card">
+                    <div class="resumen-icono">🌡️</div>
+                    <div>
+                        <p>Temperatura</p>
+                        <h3 id="resumenTemperatura">-- °C</h3>
+                    </div>
+                </article>
+
+                <article class="tarjeta resumen-card">
+                    <div class="resumen-icono">☀️</div>
+                    <div>
+                        <p>Iluminación</p>
+                        <h3 id="resumenIluminacion">-- %</h3>
+                    </div>
+                </article>
+
+                <article class="tarjeta resumen-card">
+                    <div class="resumen-icono">🚰</div>
+                    <div>
+                        <p>Disponibilidad de agua</p>
+                        <h3 id="resumenAgua">--</h3>
+                    </div>
+                </article>
             </div>
         </section>
 
         <section class="seccion">
             <div class="titulo-seccion">
                 <div>
-                    <span class="etiqueta">01 / SENSORES</span>
+                    <span class="etiqueta">02 / SENSORES</span>
                     <h2>Lecturas ambientales</h2>
                 </div>
             </div>
 
-            <div class="rejilla sensores">
-
-                <article class="tarjeta sensor">
-                    <span class="icono">💧</span>
-                    <p>Humedad del suelo</p>
-                    <strong id="humedadSuelo">-- %</strong>
-                    <span class="descripcion">Sensor de humedad</span>
+            <div class="rejilla sensores-grid">
+                <article class="tarjeta sensor-card">
+                    <div class="sensor-cabecera">
+                        <span class="sensor-icono">🌱</span>
+                        <span class="sensor-tipo">SENSOR DE SUELO</span>
+                    </div>
+                    <h3>Humedad del suelo</h3>
+                    <div class="valor-sensor">
+                        <span id="humedadSuelo">--</span>
+                        <small>%</small>
+                    </div>
+                    <div class="barra-progreso">
+                        <div id="barraSuelo" class="barra-relleno"></div>
+                    </div>
+                    <p id="estadoSuelo" class="descripcion-sensor">Esperando lectura</p>
                 </article>
 
-                <article class="tarjeta sensor">
-                    <span class="icono">🌡️</span>
-                    <p>Temperatura</p>
-                    <strong id="temperatura">-- °C</strong>
-                    <span class="descripcion">Temperatura ambiental</span>
+                <article class="tarjeta sensor-card">
+                    <div class="sensor-cabecera">
+                        <span class="sensor-icono">🌡️</span>
+                        <span class="sensor-tipo">DHT22</span>
+                    </div>
+                    <h3>Temperatura ambiental</h3>
+                    <div class="valor-sensor">
+                        <span id="temperatura">--</span>
+                        <small>°C</small>
+                    </div>
+                    <p class="descripcion-sensor">Temperatura del ambiente</p>
                 </article>
 
-                <article class="tarjeta sensor">
-                    <span class="icono">💦</span>
-                    <p>Humedad ambiental</p>
-                    <strong id="humedadAmbiente">-- %</strong>
-                    <span class="descripcion">Sensor DHT22</span>
+                <article class="tarjeta sensor-card">
+                    <div class="sensor-cabecera">
+                        <span class="sensor-icono">💦</span>
+                        <span class="sensor-tipo">DHT22</span>
+                    </div>
+                    <h3>Humedad ambiental</h3>
+                    <div class="valor-sensor">
+                        <span id="humedadAmbiente">--</span>
+                        <small>%</small>
+                    </div>
+                    <div class="barra-progreso">
+                        <div id="barraAmbiente" class="barra-relleno"></div>
+                    </div>
+                    <p class="descripcion-sensor">Humedad relativa del ambiente</p>
                 </article>
 
-                <article class="tarjeta sensor">
-                    <span class="icono">☀️</span>
-                    <p>Iluminación</p>
-                    <strong id="iluminacion">-- %</strong>
-                    <span class="descripcion">Sensor LDR</span>
+                <article class="tarjeta sensor-card">
+                    <div class="sensor-cabecera">
+                        <span class="sensor-icono">☀️</span>
+                        <span class="sensor-tipo">LDR</span>
+                    </div>
+                    <h3>Intensidad de iluminación</h3>
+                    <div class="valor-sensor">
+                        <span id="iluminacion">--</span>
+                        <small>%</small>
+                    </div>
+                    <div class="barra-progreso">
+                        <div id="barraIluminacion" class="barra-relleno"></div>
+                    </div>
+                    <p id="estadoIluminacion" class="descripcion-sensor">Esperando lectura</p>
                 </article>
-
             </div>
         </section>
 
         <section class="seccion">
             <div class="titulo-seccion">
                 <div>
-                    <span class="etiqueta">02 / RIEGO</span>
-                    <h2>Control de riego automático</h2>
+                    <span class="etiqueta">03 / ACTUADORES</span>
+                    <h2>Estados de funcionamiento</h2>
                 </div>
             </div>
 
-            <div class="rejilla estados">
-
-                <article class="tarjeta estado">
-                    <div class="estado-cabecera">
-                        <span>Disponibilidad de agua</span>
-                        <span class="icono">🚰</span>
-                    </div>
-                    <strong id="estadoTanque" class="indicador neutro">Sin datos</strong>
+            <div class="rejilla actuadores-grid">
+                <article class="tarjeta actuador-card">
+                    <div class="actuador-icono">🚰</div>
+                    <h3>Tanque de agua</h3>
+                    <span id="estadoTanque" class="indicador neutro">Sin datos</span>
                 </article>
 
-                <article class="tarjeta estado">
-                    <div class="estado-cabecera">
-                        <span>Bomba de agua</span>
-                        <span class="icono">⚙️</span>
-                    </div>
-                    <strong id="estadoBomba" class="indicador neutro">Sin datos</strong>
+                <article class="tarjeta actuador-card">
+                    <div class="actuador-icono">💧</div>
+                    <h3>Bomba de agua</h3>
+                    <span id="estadoBomba" class="indicador neutro">Sin datos</span>
                 </article>
 
-                <article class="tarjeta estado">
-                    <div class="estado-cabecera">
-                        <span>Electroválvula</span>
-                        <span class="icono">🔧</span>
-                    </div>
-                    <strong id="estadoValvula" class="indicador neutro">Sin datos</strong>
+                <article class="tarjeta actuador-card">
+                    <div class="actuador-icono">🔧</div>
+                    <h3>Electroválvula</h3>
+                    <span id="estadoValvula" class="indicador neutro">Sin datos</span>
                 </article>
 
-                <article class="tarjeta estado">
-                    <div class="estado-cabecera">
-                        <span>Buzzer</span>
-                        <span class="icono">🔔</span>
-                    </div>
-                    <strong id="estadoBuzzer" class="indicador neutro">Sin datos</strong>
+                <article class="tarjeta actuador-card">
+                    <div class="actuador-icono">🔔</div>
+                    <h3>Buzzer</h3>
+                    <span id="estadoBuzzer" class="indicador neutro">Sin datos</span>
                 </article>
+            </div>
+        </section>
 
+        <section class="seccion">
+            <div class="titulo-seccion">
+                <div>
+                    <span class="etiqueta">04 / RIEGO</span>
+                    <h2>Monitoreo del sistema de riego</h2>
+                </div>
             </div>
 
-            <article class="tarjeta estado-riego">
-                <div>
-                    <span class="etiqueta">ESTADO DEL PROCESO</span>
-                    <h3 id="estadoRiego">Esperando datos</h3>
-                    <p id="detalleRiego">El estado del riego aparecerá aquí.</p>
-                </div>
-                <div class="riego-icono">💧</div>
-            </article>
+            <div class="rejilla riego-grid">
+                <article class="tarjeta estado-principal">
+                    <div class="estado-principal-icono">🌿</div>
+                    <div>
+                        <p>Modo de funcionamiento</p>
+                        <h3>Automático</h3>
+                        <span>El sistema toma decisiones según las condiciones detectadas por los sensores.</span>
+                    </div>
+                </article>
 
-            <article class="tarjeta alerta">
+                <article class="tarjeta estado-riego">
+                    <p>Estado actual del riego</p>
+                    <h3 id="estadoRiego">Sin datos</h3>
+                    <p id="descripcionRiego">Esperando información del ESP32</p>
+                </article>
+
+                <article class="tarjeta estado-riego">
+                    <p>Solicitud de riego</p>
+                    <h3 id="solicitudRiego">Sin datos</h3>
+                    <p>Estado de la solicitud automática</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="seccion">
+            <div class="titulo-seccion">
                 <div>
-                    <span class="etiqueta">NOTIFICACIONES</span>
+                    <span class="etiqueta">05 / ALERTAS</span>
+                    <h2>Notificaciones del sistema</h2>
+                </div>
+            </div>
+
+            <div id="contenedorAlertas" class="tarjeta alertas">
+                <div class="alerta-icono">ℹ️</div>
+                <div>
                     <h3 id="tituloAlerta">Sin información</h3>
-                    <p id="detalleAlerta">Esperando información del sistema.</p>
+                    <p id="mensajeAlerta">Las alertas aparecerán cuando el ESP32 envíe información.</p>
                 </div>
-                <span id="nivelAlerta" class="indicador neutro">--</span>
-            </article>
-
+            </div>
         </section>
 
         <section class="seccion">
             <div class="titulo-seccion">
                 <div>
-                    <span class="etiqueta">03 / SOMBRA</span>
-                    <h2>Sistema de toldo automático</h2>
+                    <span class="etiqueta">06 / TOLDO AUTOMÁTICO</span>
+                    <h2>Monitoreo del sistema de sombra</h2>
                 </div>
             </div>
 
-            <div class="rejilla sombra">
-
-                <article class="tarjeta estado">
-                    <div class="estado-cabecera">
-                        <span>Estado del toldo</span>
-                        <span class="icono">⛱️</span>
+            <div class="rejilla toldo-grid">
+                <article class="tarjeta toldo-card">
+                    <div class="toldo-imagen">
+                        <img
+                            src="https://static.wixstatic.com/media/1010e8_2667a91cb7364b60bbe5e0c99b0f88f7~mv2.png/v1/fill/w_1000%2Ch_667%2Cal_c%2Cq_90%2Cusm_0.66_1.00_0.01/1010e8_2667a91cb7364b60bbe5e0c99b0f88f7~mv2.png"
+                            alt="Invernadero con monitoreo inteligente">
                     </div>
-                    <strong id="estadoToldo" class="indicador neutro">Sin datos</strong>
+                    <div class="toldo-informacion">
+                        <h3>Estado del toldo</h3>
+                        <span id="estadoToldo" class="indicador neutro">Sin datos</span>
+                        <p id="descripcionToldo">Esperando información</p>
+                    </div>
                 </article>
 
-                <article class="tarjeta estado">
-                    <div class="estado-cabecera">
-                        <span>Posición del servo</span>
-                        <span class="icono">🔄</span>
+                <article class="tarjeta posicion-card">
+                    <div class="actuador-icono">⚙️</div>
+                    <h3>Posición del servomotor</h3>
+                    <div class="valor-sensor">
+                        <span id="posicionToldo">--</span>
+                        <small>°</small>
                     </div>
-                    <strong id="posicionToldo">-- °</strong>
+                    <div class="barra-progreso">
+                        <div id="barraToldo" class="barra-relleno"></div>
+                    </div>
+                    <p class="descripcion-sensor">Ángulo de posición del servo</p>
                 </article>
-
             </div>
         </section>
 
         <section class="seccion">
-            <article class="tarjeta actualizacion">
+            <div class="titulo-seccion">
                 <div>
-                    <span class="etiqueta">ÚLTIMA ACTUALIZACIÓN</span>
-                    <h3 id="ultimaActualizacion">Esperando datos...</h3>
+                    <span class="etiqueta">07 / RECURSOS AUDIOVISUALES</span>
+                    <h2>Videos relacionados con el proyecto</h2>
                 </div>
-                <span class="icono">🕒</span>
-            </article>
+            </div>
+
+            <div class="rejilla videos">
+                <article class="tarjeta video-card">
+                    <div class="video-contenedor">
+                        <iframe
+                            src="https://www.youtube.com/embed/-iq-OXARJcw"
+                            title="Riego automático con ESP32"
+                            loading="lazy"
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                    <h3>Riego automático con ESP32</h3>
+                    <p>Implementación de sensores, bomba de agua y servomotor para un sistema de riego automatizado.</p>
+                </article>
+
+                <article class="tarjeta video-card">
+                    <div class="video-contenedor">
+                        <iframe
+                            src="https://www.youtube.com/embed/MdCUvPTvpCo"
+                            title="Huerto inteligente con Arduino"
+                            loading="lazy"
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                    <h3>Huerto inteligente con Arduino</h3>
+                    <p>Integración de sensores de humedad, temperatura, nivel de agua, bomba y pantalla LCD.</p>
+                </article>
+
+                <article class="tarjeta video-card">
+                    <div class="video-contenedor">
+                        <iframe
+                            src="https://www.youtube.com/embed/c_hnUiO_jwo"
+                            title="ESP32 con Firebase Realtime Database"
+                            loading="lazy"
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                    <h3>ESP32 y Firebase Realtime Database</h3>
+                    <p>Conexión con Firebase, envío de datos y visualización mediante un panel web.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="ultima-actualizacion">
+            <span class="etiqueta">ACTUALIZACIÓN DE DATOS</span>
+            <p>Última actualización:</p>
+            <strong id="ultimaActualizacion">Esperando datos</strong>
         </section>
 
     </main>
 
-    <footer>
-        <p>Control de jardín con IoT · ESP32 </p>
-        <p>Visualización de datos en tiempo real</p>
+    <footer class="pie">
+        <div class="contenedor">
+            <p>Control de Jardín IoT</p>
+            <span>Monitoreo inteligente y automatización del riego</span>
+        </div>
     </footer>
 
     <script type="module" src="control_jardin.js"></script>
